@@ -66,7 +66,8 @@
   <table>
     <tr><th>OpenFreeMap / OpenMapTiles / OpenStreetMap / MapLibre</th><td>地図の表示と、共有用の画像の背景の地図。地図のデータを取得する時に、利用者のIPアドレス等が送信されます</td></tr>
     <tr><th>Geoapify</th><td>場所の検索。検索した言葉と、地図の中心のおおよその位置が、当サイトのサーバー（Supabase）を通して同社に送信されます。メールアドレスなどのアカウント情報は送信しません</td></tr>
-    <tr><th>Supabase</th><td>アカウント認証、データとアプリの設定の保存、施設の検索、場所の検索の中継（Edge Functions）。施設の検索では、検索した言葉と地図の中心の位置を送りますが、保存はしません</td></tr>
+    <tr><th>Supabase</th><td>アカウント認証、データとアプリの設定の保存、施設の検索、場所の検索の中継（Edge Functions）。施設の検索では、検索した言葉と、地図の中心の位置・見ている範囲の大きさを送りますが、保存はしません</td></tr>
+    <tr><th>Geolonia</th><td>住所の検索。住所らしい言葉で探した時に、住所のデータ（都道府県・市区町村ごと）を同社のサーバーから取得します。その際、探している都道府県・市区町村の名前と、利用者のIPアドレス等が送信されます。検索した言葉そのもの、メールアドレスなどのアカウント情報は送信しません</td></tr>
     <tr><th>Resend</th><td>認証番号などのメールの送信（送信元：noreply@thkilroy.com）。送信のため、メールアドレスが同社に送信されます</td></tr>
     <tr><th>FOSSGIS（Valhalla・OSRM）/ OpenStreetMap</th><td>道路に沿った経路と、曲がる所の案内の計算。ルートのポイントの位置が送信されます</td></tr>
     <tr><th>GitHub Pages</th><td>本サイトと本アプリ（Web 版）の配信</td></tr>
@@ -109,7 +110,7 @@
   <h2>13. 連絡先</h2>
   <p>本ポリシーに関するお問い合わせは、<a href="./contact.html">問い合わせページ</a>からお願いします。</p>
 
-  <div class="updated">制定日：2026年9月29日　改定日：2026年11月27日</div>
+  <div class="updated">制定日：2026年9月29日　改定日：2026年11月28日</div>
 </div>
 
 <footer><div class="wrap">
