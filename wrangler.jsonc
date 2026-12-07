@@ -1,0 +1,21 @@
+// thkilroy.com（サイト・thkillroy.github.io リポジトリ）を Cloudflare Workers で配る設定
+//  ・/michishirube/ 以下は worker.js がアプリの Worker（michishirube）につなぐ。それ以外はサイトのファイルをそのまま配る
+//  ・配る物だけを dist に写してから配る（worker.js・この設定ファイル・CNAME などは配らない）
+{
+  "name": "thkilroy-site",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "build": {
+    "command": "rm -rf dist && mkdir dist && tar --exclude=./.git --exclude=./.github --exclude=./dist --exclude=./node_modules --exclude=./.wrangler --exclude=./wrangler.jsonc --exclude=./worker.js --exclude=./functions --exclude=./CNAME --exclude=./README.md -cf - . | tar -xf - -C dist"
+  },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/michishirube", "/michishirube/*"]
+  },
+  "services": [
+    { "binding": "APP", "service": "michishirube" }
+  ],
+  "workers_dev": true,
+  "preview_urls": false
+}
