@@ -52,17 +52,19 @@ const LABEL = { ja:'広告', en:'Ad', zh:'广告', ko:'광고', es:'Anuncio', fr
    title / text … 'card' と 'link' の文字（言葉ごと。無い言葉は en → ja の順で代わりを使う）
    topics  … 'link' の時、どの場面で出すか（'hotel' 宿・'tour' ツアー・'car' レンタカー・'esim' eSIM など）
    countries … 'link' の時、出す国（例 ['JP']。省くとどの国でも）
+   notApps … 出さないアプリ（例 ['michishirube']。自分のアプリの宣伝を、そのアプリの中で出さないため）
 */
 const ADS = [
   // --- 自分の広告（登録が済むまでの穴埋め。本物の広告が増えたら on:false にしてもいい） ---
-  { id:'self-michishirube', on:true, kind:'card', places:['*'],
+  { id:'self-michishirube', on:true, kind:'card', places:['*'], notApps:['michishirube'],   // MICHISHIRUBE の中では出さない
     href:'https://thkilroy.com/michishirube/',
     title:{ ja:'MICHISHIRUBE', en:'MICHISHIRUBE' },
     text:{ ja:'道を作って、走って、残す。ルートのナビ', en:'Make a route, drive it, keep it.' } },
   { id:'self-youtube', on:true, kind:'card', places:['*'],
     href:'https://www.youtube.com/@KilroyPOV',
     title:{ ja:'KILROY POV', en:'KILROY POV' },
-    text:{ ja:'日本の道を走る・歩く映像（YouTube）', en:'Driving & walking Japan (YouTube)' } },
+    text:{ ja:'世界の街・自然・夜を歩いて走る POV 映像。話さない、その場の音だけ（YouTube）',
+           en:'Immersive POV walks, rides, drives & travel from around the world (YouTube)' } },
 
   // --- 忍者AdMax（クリック課金）：登録の後、会社の画面で作った広告のタグを貼る ---
   { id:'ninja-320x50', on:false, kind:'tag', places:['panel'], width:320, height:50,
@@ -216,6 +218,7 @@ function forget(el){
 // 枠に次の広告を1つ入れる（切り替えのタイマーには触らない）
 function render(el, o){
   const list = ADS.filter(ad => ad.kind !== 'link' && ready(ad) && fitsPlace(ad, o.place) &&
+    !(ad.notApps || []).includes(o.app) &&
     !(ad.kind === 'tag' && o.width && (ad.width || 320) > o.width));
   forgetFrames(el);
   if (!list.length){ el.innerHTML = ''; return null; }
@@ -262,6 +265,7 @@ const KilroyAds = {
     o = Object.assign({ app:'web', place:'links', lang:'ja', country:'', max:2 }, o || {});
     addCss();
     const list = ADS.filter(ad => ad.kind === 'link' && ready(ad) && (ad.topics || []).includes(topic) &&
+      !(ad.notApps || []).includes(o.app) &&
       (!ad.countries || !o.country || ad.countries.includes(o.country)));
     if (!list.length) return null;
     // 何度も出る時は順番を回す
