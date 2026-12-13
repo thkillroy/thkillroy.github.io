@@ -83,7 +83,7 @@ const ADS = [
     href:'https://www.youtube.com/@KilroyPOV',
     title:'KILROY POV',
     text:{
-      ja:'世界の街・自然・夜を歩く走る立ち止まる POV 映像。（YouTube）',
+      ja:'世界の街・自然・夜　歩く・走る・立ち止まる POV 映像。（YouTube）',
       en:"POV videos that walk, ride and pause through the world's streets, nature and nights. (YouTube)",
       'zh-CN':'在世界的街道、自然与夜晚中行走、奔驰、驻足的 POV 影像。（YouTube）',
       'zh-TW':'在世界的街道、自然與夜晚中行走、奔馳、駐足的 POV 影像。（YouTube）',
