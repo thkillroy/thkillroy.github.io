@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>広告の部品の試し</title>
+<style>
+  body{ background:#0b0b0f; color:#e8e8ee; font-family:sans-serif; max-width:420px; margin:20px auto; padding:0 12px; }
+  h1{ font-size:16px; color:#ff9f1c; } h2{ font-size:13px; margin-top:24px; }
+  .slot{ border:1px dashed #444; padding:6px 0; min-height:60px; }
+  button{ margin:6px 4px 0 0; padding:6px 10px; }
+  pre{ font-size:11px; background:#12141a; padding:8px; white-space:pre-wrap; }
+</style>
+<script src="kilroy-ads.js"></script>
+</head>
+<body>
+<h1>広告の部品（kilroy-ads.js）の試し</h1>
+<p style="font-size:12px">このページでは数を数えません。</p>
+
+<h2>1. パネルの下の枠（押すたびに次の広告）</h2>
+<div class="slot" id="slot1"></div>
+<button onclick="showNext()">次の広告</button>
+<button onclick="KilroyAds.clear(document.getElementById('slot1'))">消す（ナビ中など）</button>
+
+<h2>2. 場面に合わせた広告（宿）</h2>
+<div id="links1"></div>
+
+<h2>3. 一覧表の状態</h2>
+<pre id="list"></pre>
+
+<script>
+  KilroyAds.setCount(false);
+  function showNext(){
+    var id = KilroyAds.show(document.getElementById('slot1'), { app:'test', place:'panel', lang:'ja', width:320 });
+    document.title = '出した広告：' + id;
+  }
+  showNext();
+  var box = KilroyAds.links('hotel', { app:'test', place:'search', lang:'ja' });
+  document.getElementById('links1').textContent = box ? '' : '（出せる宿の広告はまだありません）';
+  if (box) document.getElementById('links1').appendChild(box);
+  document.getElementById('list').textContent = KilroyAds._list().map(function(a){
+    return a.id + '  ' + a.kind + '  ' + (a.ready ? '出る' : (a.on ? 'on だが中身が空' : 'off'));
+  }).join('\n');
+</script>
+</body>
+</html>

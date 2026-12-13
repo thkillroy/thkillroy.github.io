@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>広告</title>
+<!-- 会社の広告のタグ（kilroy-ads.js の kind:'tag'）を入れる箱。kilroy-ads.js が iframe でこのページを開く -->
+<style>html,body{margin:0;padding:0;background:transparent;overflow:hidden;text-align:center;}</style>
+<script src="kilroy-ads.js"></script>
+</head>
+<body>
+<script>
+  // ?ad=広告の名前 → 一覧表からタグを探して、そのまま書き出す（会社のタグは document.write を使う物が多いので、読み込みの途中で書く）
+  (function(){
+    var id = new URLSearchParams(location.search).get('ad') || '';
+    var ad = window.KilroyAds && window.KilroyAds._find(id);
+    if (ad && ad.on && ad.tag) document.write(ad.tag);
+  })();
+</script>
+</body>
+</html>
