@@ -11,6 +11,7 @@
    使い方（アプリの側）：
      <script src="https://thkilroy.com/ads/kilroy-ads.js"></script>
      KilroyAds.show(document.getElementById('ad-box'), { app:'michishirube', place:'panel', lang:'ja', width:320 });
+       → lang はアプリで選んでいる言葉を渡す。省くと、見ている人の端末の言葉になる
        → 呼ぶたびに次の広告に切り替わる
      KilroyAds.links('hotel', { app:'michishirube', place:'search', lang:'ja' })
        → 場面に合う広告（宿・ツアーなど）のリンクを並べた部品を返す（無ければ null）
@@ -35,8 +36,9 @@ const CONFIG = {
   count: true,
 };
 
-// 「広告」の文字（言葉が無い時は英語）
-const LABEL = { ja:'広告', en:'Ad', zh:'广告', ko:'광고', es:'Anuncio', fr:'Publicité', de:'Anzeige', pt:'Anúncio', it:'Annuncio', th:'โฆษณา', vi:'Quảng cáo', id:'Iklan' };
+// 「広告」の文字（MICHISHIRUBE と同じ15の言葉。無い言葉は英語）
+const LABEL = { ja:'広告', en:'Ad', 'zh-CN':'广告', 'zh-TW':'廣告', ko:'광고', es:'Anuncio', fr:'Publicité', th:'โฆษณา',
+  vi:'Quảng cáo', de:'Anzeige', ru:'Реклама', pt:'Anúncio', ar:'إعلان', it:'Annuncio', id:'Iklan' };
 
 /* ===== 広告の一覧表 =====
    1行 = 1つの広告。on:true にした物だけが順番に出る。
@@ -49,7 +51,8 @@ const LABEL = { ja:'広告', en:'Ad', zh:'广告', ko:'광고', es:'Anuncio', fr
    width / height … 'tag' の大きさ（会社でもらった大きさ。例 320×50）
    tag     … 'tag' の時、会社でもらったタグをそのまま貼る（` ` の間に）
    href    … 'card' と 'link' の時のリンク先（アフィリエイトのリンク）
-   title / text … 'card' と 'link' の文字（言葉ごと。無い言葉は en → ja の順で代わりを使う）
+   title / text … 'card' と 'link' の文字。言葉ごとに書く（ja・en・zh-CN・zh-TW・ko・es・fr・th・vi・de・ru・pt・ar・it・id）。
+                  無い言葉は en → ja の順で代わりを使う。全部の言葉で同じなら文字だけ書く（例 title:'KILROY POV'）
    topics  … 'link' の時、どの場面で出すか（'hotel' 宿・'tour' ツアー・'car' レンタカー・'esim' eSIM など）
    countries … 'link' の時、出す国（例 ['JP']。省くとどの国でも）
    notApps … 出さないアプリ（例 ['michishirube']。自分のアプリの宣伝を、そのアプリの中で出さないため）
@@ -58,13 +61,44 @@ const ADS = [
   // --- 自分の広告（登録が済むまでの穴埋め。本物の広告が増えたら on:false にしてもいい） ---
   { id:'self-michishirube', on:true, kind:'card', places:['*'], notApps:['michishirube'],   // MICHISHIRUBE の中では出さない
     href:'https://thkilroy.com/michishirube/',
-    title:{ ja:'MICHISHIRUBE', en:'MICHISHIRUBE' },
-    text:{ ja:'道を作って、走って、残す。ルートのナビ', en:'Make a route, drive it, keep it.' } },
+    title:'MICHISHIRUBE',
+    text:{
+      ja:'道を作って、走って、残す。ルートのナビ',
+      en:'Make a route, drive it, keep it. Route navigation.',
+      'zh-CN':'规划道路、行驶、留存。路线导航',
+      'zh-TW':'規劃道路、行駛、留存。路線導航',
+      ko:'길을 만들고, 달리고, 남긴다. 루트 내비',
+      es:'Crea la ruta, recórrela, guárdala. Navegación de rutas.',
+      fr:"Créez la route, parcourez-la, gardez-la. Navigation d'itinéraires.",
+      th:'สร้างเส้นทาง ขับ แล้วเก็บไว้ ระบบนำทางตามเส้นทาง',
+      vi:'Tạo tuyến đường, đi và lưu lại. Dẫn đường theo tuyến.',
+      de:'Route erstellen, fahren, festhalten. Routen-Navigation.',
+      ru:'Создайте маршрут, проедьте его, сохраните. Навигация по маршрутам.',
+      pt:'Crie a rota, percorra-a, guarde-a. Navegação por rotas.',
+      ar:'اصنع الطريق، وسِر فيه، واحفظه. ملاحة المسارات.',
+      it:'Crea il percorso, percorrilo, conservalo. Navigazione per percorsi.',
+      id:'Buat rute, jalani, simpan. Navigasi rute.',
+    } },
   { id:'self-youtube', on:true, kind:'card', places:['*'],
     href:'https://www.youtube.com/@KilroyPOV',
-    title:{ ja:'KILROY POV', en:'KILROY POV' },
-    text:{ ja:'世界の街・自然・夜を歩いて走る POV 映像。話さない、その場の音だけ（YouTube）',
-           en:'Immersive POV walks, rides, drives & travel from around the world (YouTube)' } },
+    title:'KILROY POV',
+    text:{
+      ja:'世界の街・自然・夜を歩く走る立ち止まる POV 映像。（YouTube）',
+      en:"POV videos that walk, ride and pause through the world's streets, nature and nights. (YouTube)",
+      'zh-CN':'在世界的街道、自然与夜晚中行走、奔驰、驻足的 POV 影像。（YouTube）',
+      'zh-TW':'在世界的街道、自然與夜晚中行走、奔馳、駐足的 POV 影像。（YouTube）',
+      ko:'세계의 거리・자연・밤을 걷고, 달리고, 멈춰 서는 POV 영상. (YouTube)',
+      es:'Vídeos POV que caminan, recorren y se detienen por las calles, la naturaleza y las noches del mundo. (YouTube)',
+      fr:"Des vidéos POV qui marchent, roulent et s'arrêtent dans les rues, la nature et les nuits du monde. (YouTube)",
+      th:'วิดีโอ POV ที่เดิน ขับ และหยุดพัก ไปตามถนน ธรรมชาติ และยามค่ำคืนทั่วโลก (YouTube)',
+      vi:'Video POV đi bộ, lái xe và dừng chân giữa phố phường, thiên nhiên và màn đêm khắp thế giới. (YouTube)',
+      de:'POV-Videos: gehen, fahren und innehalten in Straßen, Natur und Nächten der Welt. (YouTube)',
+      ru:'POV-видео: идём, едем и останавливаемся на улицах, среди природы и в ночи по всему миру. (YouTube)',
+      pt:'Vídeos POV que caminham, percorrem e param pelas ruas, natureza e noites do mundo. (YouTube)',
+      ar:'فيديوهات POV نمشي فيها ونتجوّل ونتوقّف بين شوارع العالم وطبيعته ولياليه. (YouTube)',
+      it:'Video POV che camminano, viaggiano e si fermano tra strade, natura e notti del mondo. (YouTube)',
+      id:'Video POV berjalan, berkendara, dan berhenti sejenak di jalanan, alam, dan malam di seluruh dunia. (YouTube)',
+    } },
 
   // --- 忍者AdMax（クリック課金）：登録の後、会社の画面で作った広告のタグを貼る ---
   { id:'ninja-320x50', on:false, kind:'tag', places:['panel'], width:320, height:50,
@@ -86,15 +120,31 @@ const ADS = [
 
 // ===== ここから下は仕組み（ふだんは触らない） =====
 
-function pickText(obj, lang){
+// 言葉を決める：アプリが渡した言葉。'auto' や省いた時は、見ている人の端末の言葉
+function resolveLang(lang){
+  if (!lang || lang === 'auto'){
+    try{ lang = (navigator.languages && navigator.languages[0]) || navigator.language || 'en'; }catch(e){ lang = 'en'; }
+  }
+  return String(lang);
+}
+// 言葉ごとの文字から選ぶ：ぴったり（zh-TW）→ 同じ仲間（zh → zh-CN など）→ 英語 → 日本語
+function pickFrom(obj, lang){
   if (!obj) return '';
   if (typeof obj === 'string') return obj;
-  return obj[lang] || obj.en || obj.ja || '';
+  const keys = Object.keys(obj);
+  const low = lang.toLowerCase(), base = low.split('-')[0];
+  let k = keys.find(x => x.toLowerCase() === low);
+  if (!k && base === 'zh'){   // 中国語：台湾・香港・マカオ・繁体字は zh-TW、ほかは zh-CN
+    k = /-(tw|hk|mo|hant)/.test(low) ? keys.find(x => x === 'zh-TW') : keys.find(x => x === 'zh-CN');
+  }
+  if (!k) k = keys.find(x => x.toLowerCase() === base) || keys.find(x => x.toLowerCase().split('-')[0] === base);
+  return obj[k] || obj.en || obj.ja || obj[keys[0]] || '';
 }
+function pickText(obj, lang){ return pickFrom(obj, lang); }
 function esc(s){
   return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 }
-function labelOf(lang){ return LABEL[lang] || LABEL[(lang||'').split('-')[0]] || LABEL.en; }
+function labelOf(lang){ return pickFrom(LABEL, lang) || LABEL.en; }
 
 // 出せる状態の広告か（リンクやタグが空の物は出さない）
 function ready(ad){
@@ -117,13 +167,13 @@ function addCss(){
 .kads-label{ font-size:9px; color:#8a8a99; letter-spacing:0.1em; margin-bottom:2px; }
 .kads-card{ display:inline-flex; flex-direction:column; justify-content:center; box-sizing:border-box;
   width:320px; max-width:100%; min-height:50px; padding:6px 10px; border:1px solid #262b36; border-radius:8px;
-  background:#12141a; color:#e8e8ee; text-decoration:none; text-align:left; line-height:1.35; }
+  background:#12141a; color:#e8e8ee; text-decoration:none; text-align:start; line-height:1.35; }
 .kads-card b{ color:#ff9f1c; font-size:13px; }
 .kads-card span{ font-size:11px; color:#b8b8c6; }
 .kads-frame{ border:0; display:block; margin:0 auto; overflow:hidden; }
 .kads-links{ margin:6px 0; }
 .kads-links a{ display:block; padding:7px 10px; margin-top:4px; border:1px solid #262b36; border-radius:8px;
-  background:#12141a; color:#ff9f1c; text-decoration:none; font-size:12px; text-align:left; }
+  background:#12141a; color:#ff9f1c; text-decoration:none; font-size:12px; text-align:start; }
 .kads-links a span{ display:block; color:#b8b8c6; font-size:11px; }`;
   document.head.appendChild(st);
 }
@@ -199,6 +249,7 @@ function buildAd(ad, o){
   // card
   const a = document.createElement('a');
   a.className = 'kads-card';
+  a.dir = 'auto';   // アラビア語は右から
   a.href = ad.href; a.target = '_blank'; a.rel = 'sponsored noopener';
   const ti = pickText(ad.title, o.lang), tx = pickText(ad.text, o.lang);
   a.innerHTML = (ti ? '<b>' + esc(ti) + '</b>' : '') + (tx ? '<span>' + esc(tx) + '</span>' : '');
@@ -242,7 +293,8 @@ const KilroyAds = {
   // 戻り値：出した広告の id（出せる広告が無い時は null）
   show(el, o){
     if (!el) return null;
-    o = Object.assign({ app:'web', place:'panel', lang:'ja', width:0, rotateSec:0 }, o || {});
+    o = Object.assign({ app:'web', place:'panel', lang:'auto', width:0, rotateSec:0 }, o || {});
+    o.lang = resolveLang(o.lang);
     addCss();
     forget(el);
     const id = render(el, o);
@@ -262,7 +314,8 @@ const KilroyAds = {
   // 場面に合う広告のリンクを並べた部品を返す（無ければ null）
   // topic：'hotel' 'tour' 'car' 'esim' など / o = { app, place, lang, country:'JP', max:2 }
   links(topic, o){
-    o = Object.assign({ app:'web', place:'links', lang:'ja', country:'', max:2 }, o || {});
+    o = Object.assign({ app:'web', place:'links', lang:'auto', country:'', max:2 }, o || {});
+    o.lang = resolveLang(o.lang);
     addCss();
     const list = ADS.filter(ad => ad.kind === 'link' && ready(ad) && (ad.topics || []).includes(topic) &&
       !(ad.notApps || []).includes(o.app) &&
@@ -277,6 +330,7 @@ const KilroyAds = {
     box.innerHTML = '<div class="kads-label">' + esc(labelOf(o.lang)) + '</div>';
     pick.forEach(ad=>{
       const a = document.createElement('a');
+      a.dir = 'auto';
       a.href = ad.href; a.target = '_blank'; a.rel = 'sponsored noopener';
       const ti = pickText(ad.title, o.lang), tx = pickText(ad.text, o.lang);
       a.innerHTML = esc(ti) + (tx ? '<span>' + esc(tx) + '</span>' : '');
