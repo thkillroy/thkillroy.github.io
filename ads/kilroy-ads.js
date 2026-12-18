@@ -1,5 +1,5 @@
 /* =====================================================================
-   kilroy-ads.js — KILROY の広告の部品（v1・2026-12-13）
+   kilroy-ads.js — KILROY の広告の部品（v2・2026-12-18）
    置き場所：E:\AppDEV\site\ads\kilroy-ads.js → https://thkilroy.com/ads/kilroy-ads.js
 
    ・MICHISHIRUBE も、ほかのアプリ・Web も、このファイルを読み込むだけで広告が出る
@@ -13,8 +13,12 @@
      KilroyAds.show(document.getElementById('ad-box'), { app:'michishirube', place:'panel', lang:'ja', width:320 });
        → lang はアプリで選んでいる言葉を渡す。省くと、見ている人の端末の言葉になる
        → 呼ぶたびに次の広告に切り替わる
-     KilroyAds.links('hotel', { app:'michishirube', place:'search', lang:'ja' })
-       → 場面に合う広告（宿・ツアーなど）のリンクを並べた部品を返す（無ければ null）
+     KilroyAds.links('esim', { app:'michishirube', place:'route', lang:'ja', country:'TH' })
+       → 場面に合う広告のリンクを並べた部品を返す（無ければ null）
+       → 場面（topic）：'tour' ツアー・入場券／'esim' eSIM／'car' レンタカー・空港の送迎／'transfer' 空港の送迎／'storage' 荷物預け／'hotel' 宿（今は無し）
+       → country は2文字の国コード（JP・TH など）。分かれば、その国のページへ飛ぶ（ページがある会社だけ）
+     KilroyAds.setNative(true)   → Android などアプリの中で動いている時に1回呼ぶ（呼ばなくても Capacitor なら自分で見分ける）
+       → アプリの中では、アプリに出してはいけない会社（noApp）を出さない。サブIDも AND になる
      KilroyAds.clear(el)   → 広告を消す（ナビ中などに）
 
    出さない場面（有料会員・ナビ中・記録中）は、アプリの側で決めて、show を呼ばないか clear する。
@@ -34,7 +38,41 @@ const CONFIG = {
   flushMs: 30 * 1000,
   // 数えるかどうか（試しのページでは false にする）
   count: true,
+  // Travelpayouts（ID 824735・プロジェクト Thkilroy）
+  tp: { marker:'824735', trs:'619726' },
+  // アプリの中か（setNative で決める。null の時は自分で見分ける）
+  native: null,
 };
+
+// 場面ごとの文字（15の言葉）
+const TOPIC = {
+  tour:{ ja:'ツアー・入場券', en:'Tours & tickets', 'zh-CN':'旅游团・门票', 'zh-TW':'旅遊團・門票', ko:'투어・입장권', es:'Tours y entradas',
+    fr:'Visites et billets', th:'ทัวร์และตั๋ว', vi:'Tour & vé tham quan', de:'Touren & Tickets', ru:'Экскурсии и билеты',
+    pt:'Passeios e ingressos', ar:'جولات وتذاكر', it:'Tour e biglietti', id:'Tur & tiket' },
+  esim:{ ja:'旅先の eSIM', en:'Travel eSIM', 'zh-CN':'旅行 eSIM', 'zh-TW':'旅遊 eSIM', ko:'여행용 eSIM', es:'eSIM de viaje',
+    fr:'eSIM de voyage', th:'eSIM สำหรับเดินทาง', vi:'eSIM du lịch', de:'Reise-eSIM', ru:'eSIM для поездок',
+    pt:'eSIM de viagem', ar:'شريحة eSIM للسفر', it:'eSIM da viaggio', id:'eSIM perjalanan' },
+  car:{ ja:'レンタカー', en:'Car rental', 'zh-CN':'租车', 'zh-TW':'租車', ko:'렌터카', es:'Alquiler de coches',
+    fr:'Location de voiture', th:'รถเช่า', vi:'Thuê xe', de:'Mietwagen', ru:'Аренда авто',
+    pt:'Aluguel de carro', ar:'تأجير سيارات', it:'Noleggio auto', id:'Sewa mobil' },
+  transfer:{ ja:'空港の送迎', en:'Airport transfer', 'zh-CN':'机场接送', 'zh-TW':'機場接送', ko:'공항 픽업', es:'Traslado al aeropuerto',
+    fr:'Transfert aéroport', th:'รถรับส่งสนามบิน', vi:'Đưa đón sân bay', de:'Flughafentransfer', ru:'Трансфер из аэропорта',
+    pt:'Transfer do aeroporto', ar:'النقل من المطار', it:'Transfer aeroporto', id:'Antar-jemput bandara' },
+  storage:{ ja:'荷物預け', en:'Luggage storage', 'zh-CN':'行李寄存', 'zh-TW':'行李寄放', ko:'짐 보관', es:'Consigna de equipaje',
+    fr:'Consigne à bagages', th:'ฝากกระเป๋า', vi:'Gửi hành lý', de:'Gepäckaufbewahrung', ru:'Хранение багажа',
+    pt:'Guarda-volumes', ar:'تخزين الأمتعة', it:'Deposito bagagli', id:'Penitipan bagasi' },
+};
+
+// 国コード → 国のページの名前（eSIM の会社用。1語の国だけ。ほかの国はトップページ）
+const COUNTRY_SLUG = {
+  JP:'japan', TH:'thailand', VN:'vietnam', ID:'indonesia', MY:'malaysia', SG:'singapore', PH:'philippines', KH:'cambodia',
+  LA:'laos', TW:'taiwan', CN:'china', IN:'india', NP:'nepal', MN:'mongolia', GE:'georgia', AM:'armenia',
+  FR:'france', DE:'germany', IT:'italy', ES:'spain', PT:'portugal', GR:'greece', CH:'switzerland', AT:'austria',
+  NL:'netherlands', BE:'belgium', PL:'poland', HR:'croatia', IS:'iceland', NO:'norway', SE:'sweden', FI:'finland',
+  DK:'denmark', IE:'ireland', MX:'mexico', CA:'canada', AU:'australia', BR:'brazil', AR:'argentina', PE:'peru',
+  CL:'chile', EG:'egypt', MA:'morocco',
+};
+function slugOf(cc){ return COUNTRY_SLUG[String(cc || '').toUpperCase()] || ''; }
 
 // 「広告」の文字（MICHISHIRUBE と同じ15の言葉。無い言葉は英語）
 const LABEL = { ja:'広告', en:'Ad', 'zh-CN':'广告', 'zh-TW':'廣告', ko:'광고', es:'Anuncio', fr:'Publicité', th:'โฆษณา',
@@ -56,6 +94,11 @@ const LABEL = { ja:'広告', en:'Ad', 'zh-CN':'广告', 'zh-TW':'廣告', ko:'�
    topics  … 'link' の時、どの場面で出すか（'hotel' 宿・'tour' ツアー・'car' レンタカー・'esim' eSIM など）
    countries … 'link' の時、出す国（例 ['JP']。省くとどの国でも）
    notApps … 出さないアプリ（例 ['michishirube']。自分のアプリの宣伝を、そのアプリの中で出さないため）
+   noApp   … true にすると、アプリ（Android など）の中では出さない。Web版だけで出す（会社の決まりでアプリが ✕ の時）
+   tp      … Travelpayouts の会社の番号 { c:campaign_id, p:p }。href の代わりに、リンクを自分で組み立てる
+   home    … tp の時の行き先（会社のトップページ）
+   countryUrl … tp の時、国コードから国のページを作る関数。作れない時は '' を返す（トップページになる）
+   brand   … 'link' の時に出す会社の名前
 */
 const ADS = [
   // --- 自分の広告（登録が済むまでの穴埋め。本物の広告が増えたら on:false にしてもいい） ---
@@ -107,15 +150,25 @@ const ADS = [
   // --- A8.net など（アフィリエイト）：バナーのタグを貼る ---
   // { id:'a8-xxxx-320x50', on:false, kind:'tag', places:['panel'], width:320, height:50, tag:`` },
 
-  // --- 場面に合わせて出す広告（登録の後にリンクを入れる） ---
-  { id:'tp-booking', on:false, kind:'link', topics:['hotel'], href:'',
-    title:{ ja:'宿を探す（Booking.com）', en:'Find a stay (Booking.com)' } },
-  { id:'tp-klook', on:false, kind:'link', topics:['tour'], href:'',
-    title:{ ja:'ツアー・入場券（Klook）', en:'Tours & tickets (Klook)' } },
-  { id:'tp-discovercars', on:false, kind:'link', topics:['car'], href:'',
-    title:{ ja:'レンタカー（DiscoverCars）', en:'Rent a car (DiscoverCars)' } },
-  { id:'airalo', on:false, kind:'link', topics:['esim'], href:'',
-    title:{ ja:'旅先の eSIM（Airalo）', en:'Travel eSIM (Airalo)' } },
+  // --- 場面に合わせて出す広告（Travelpayouts・2026-12-18） ---
+  // 宿（hotel）は、使える会社が無い。サイトに旅の記事を作って、Booking 系・Agoda などを再申請してから足す
+  // ツアー・入場券
+  { id:'tp-tiqets',   on:true, kind:'link', topics:['tour'], brand:'Tiqets',   tp:{ c:89,  p:2074 }, home:'https://tiqets.com' },
+  { id:'tp-kkday',    on:true, kind:'link', topics:['tour'], brand:'KKday',    tp:{ c:633, p:9074 }, home:'https://kkday.com' },
+  { id:'tp-wegotrip', on:true, kind:'link', topics:['tour'], brand:'WeGoTrip', tp:{ c:150, p:4487 }, home:'https://wegotrip.com' },
+  { id:'tp-klook',    on:true, kind:'link', topics:['tour'], brand:'Klook',    tp:{ c:137, p:4110 }, home:'https://klook.com',
+    noApp:true },   // Klook はアプリ ✕（Web版だけ）
+  // eSIM
+  { id:'tp-yesim', on:true, kind:'link', topics:['esim'], brand:'Yesim', tp:{ c:224, p:5998 }, home:'https://yesim.app/',
+    countryUrl: cc => slugOf(cc) ? 'https://yesim.app/country/' + slugOf(cc) + '/' : '' },
+  { id:'tp-saily', on:true, kind:'link', topics:['esim'], brand:'Saily', tp:{ c:629, p:8979 }, home:'https://saily.com/',
+    countryUrl: cc => slugOf(cc) ? 'https://saily.com/esim-' + slugOf(cc) + '/' : '' },
+  // レンタカー・空港の送迎（ルートの広告は 'car' で呼ばれるので、送迎も 'car' に入れる）
+  { id:'tp-localrent',   on:true, kind:'link', topics:['car'],             brand:'Localrent',   tp:{ c:87,  p:2043 }, home:'https://localrent.com/en' },
+  { id:'tp-gettransfer', on:true, kind:'link', topics:['car','transfer'], brand:'GetTransfer', tp:{ c:147, p:4439 }, home:'https://gettransfer.com', label:'transfer' },
+  { id:'tp-kiwitaxi',    on:true, kind:'link', topics:['car','transfer'], brand:'Kiwitaxi',    tp:{ c:1,   p:647  }, home:'https://kiwitaxi.com',    label:'transfer' },
+  // 荷物預け（観光地の近くで使うので 'tour' にも入れる）
+  { id:'tp-radical', on:true, kind:'link', topics:['tour','storage'], brand:'Radical Storage', tp:{ c:209, p:5867 }, home:'https://radicalstorage.com', label:'storage' },
 ];
 
 // ===== ここから下は仕組み（ふだんは触らない） =====
@@ -150,7 +203,31 @@ function labelOf(lang){ return pickFrom(LABEL, lang) || LABEL.en; }
 function ready(ad){
   if (!ad || !ad.on) return false;
   if (ad.kind === 'tag') return !!(ad.tag && ad.tag.trim());
+  if (ad.tp) return !!(ad.tp.c && ad.tp.p && ad.home);
   return !!ad.href;
+}
+
+// アプリの中で動いているか（setNative で決めた物 → Capacitor で見分ける）
+function isNative(){
+  if (CONFIG.native !== null) return !!CONFIG.native;
+  try{ return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); }catch(e){ return false; }
+}
+// アプリの中で出してよいか
+function okHere(ad){ return !(ad.noApp && isNative()); }
+
+// サブID：アプリ名_WEB か AND_場所（例 MICHISHIRUBE_AND_ROUTE）。どこで売れたかを Travelpayouts の画面で分けて見る
+function subIdOf(o){
+  return (String(o.app) + '_' + (isNative() ? 'AND' : 'WEB') + '_' + String(o.place))
+    .toUpperCase().replace(/[^A-Z0-9_]/g, '').slice(0, 60);
+}
+// リンクの行き先を作る（Travelpayouts の会社は組み立てる）
+function hrefOf(ad, o){
+  if (!ad.tp) return ad.href;
+  let u = '';
+  if (o && o.country && ad.countryUrl){ try{ u = ad.countryUrl(o.country) || ''; }catch(e){ u = ''; } }
+  if (!u) u = ad.home;
+  return 'https://tp.media/r?campaign_id=' + ad.tp.c + '&marker=' + CONFIG.tp.marker + '&p=' + ad.tp.p +
+    '&sub_id=' + encodeURIComponent(subIdOf(o || {})) + '&trs=' + CONFIG.tp.trs + '&u=' + encodeURIComponent(u);
 }
 function fitsPlace(ad, place){
   const p = ad.places || ['*'];
@@ -250,7 +327,7 @@ function buildAd(ad, o){
   const a = document.createElement('a');
   a.className = 'kads-card';
   a.dir = 'auto';   // アラビア語は右から
-  a.href = ad.href; a.target = '_blank'; a.rel = 'sponsored noopener';
+  a.href = hrefOf(ad, o); a.target = '_blank'; a.rel = 'sponsored noopener';
   const ti = pickText(ad.title, o.lang), tx = pickText(ad.text, o.lang);
   a.innerHTML = (ti ? '<b>' + esc(ti) + '</b>' : '') + (tx ? '<span>' + esc(tx) + '</span>' : '');
   a.addEventListener('click', ()=> bump(o.app, o.place, ad.id, 'click'));
@@ -269,7 +346,7 @@ function forget(el){
 // 枠に次の広告を1つ入れる（切り替えのタイマーには触らない）
 function render(el, o){
   const list = ADS.filter(ad => ad.kind !== 'link' && ready(ad) && fitsPlace(ad, o.place) &&
-    !(ad.notApps || []).includes(o.app) &&
+    !(ad.notApps || []).includes(o.app) && okHere(ad) &&
     !(ad.kind === 'tag' && o.width && (ad.width || 320) > o.width));
   forgetFrames(el);
   if (!list.length){ el.innerHTML = ''; return null; }
@@ -286,7 +363,7 @@ function render(el, o){
 
 // ===== 外から使う物 =====
 const KilroyAds = {
-  version: 1,
+  version: 2,
 
   // 広告の枠に、次の広告を出す。呼ぶたびに次の広告へ切り替わる
   // o = { app:'michishirube', place:'panel', lang:'ja', width:320（枠の幅。これより大きいタグの広告は出さない）, rotateSec:0 }
@@ -317,8 +394,9 @@ const KilroyAds = {
     o = Object.assign({ app:'web', place:'links', lang:'auto', country:'', max:2 }, o || {});
     o.lang = resolveLang(o.lang);
     addCss();
+    o.country = String(o.country || '').toUpperCase();
     const list = ADS.filter(ad => ad.kind === 'link' && ready(ad) && (ad.topics || []).includes(topic) &&
-      !(ad.notApps || []).includes(o.app) &&
+      !(ad.notApps || []).includes(o.app) && okHere(ad) &&
       (!ad.countries || !o.country || ad.countries.includes(o.country)));
     if (!list.length) return null;
     // 何度も出る時は順番を回す
@@ -331,8 +409,10 @@ const KilroyAds = {
     pick.forEach(ad=>{
       const a = document.createElement('a');
       a.dir = 'auto';
-      a.href = ad.href; a.target = '_blank'; a.rel = 'sponsored noopener';
-      const ti = pickText(ad.title, o.lang), tx = pickText(ad.text, o.lang);
+      a.href = hrefOf(ad, o); a.target = '_blank'; a.rel = 'sponsored noopener';
+      // 1行目：会社の名前（無ければ title）／2行目：場面の文字（text があればそれ）
+      const ti = ad.brand || pickText(ad.title, o.lang);
+      const tx = ad.text ? pickText(ad.text, o.lang) : pickText(TOPIC[ad.label || topic] || TOPIC[topic], o.lang);
       a.innerHTML = esc(ti) + (tx ? '<span>' + esc(tx) + '</span>' : '');
       a.addEventListener('click', ()=> bump(o.app, o.place, ad.id, 'click'));
       box.appendChild(a);
@@ -341,6 +421,8 @@ const KilroyAds = {
     return box;
   },
 
+  // アプリの中で動いているかを教える（Android アプリは起動の時に KilroyAds.setNative(true)）
+  setNative(on){ CONFIG.native = (on === null || on === undefined) ? null : !!on; },
   // 数えるのを止める・始める（試しのページ用）
   setCount(on){ CONFIG.count = !!on; },
   // たまった数を今すぐ送る
@@ -348,7 +430,9 @@ const KilroyAds = {
   // frame.html が使う：id から広告を探す
   _find(id){ return ADS.find(ad => ad.id === id && ad.kind === 'tag') || null; },
   // 一覧を見る（試しのページ用）
-  _list(){ return ADS.map(ad => ({ id:ad.id, kind:ad.kind, on:!!ad.on, ready:ready(ad) })); },
+  _list(){ return ADS.map(ad => ({ id:ad.id, kind:ad.kind, on:!!ad.on, ready:ready(ad), app:!ad.noApp })); },
+  // 試しのページ用：リンクの行き先を見る
+  _href(id, o){ const ad = ADS.find(x => x.id === id); return ad ? hrefOf(ad, Object.assign({ app:'test', place:'test' }, o || {})) : ''; },
 };
 
 window.KilroyAds = KilroyAds;

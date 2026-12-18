@@ -9,22 +9,44 @@
   body{ background:#0b0b0f; color:#e8e8ee; font-family:sans-serif; max-width:420px; margin:20px auto; padding:0 12px; }
   h1{ font-size:16px; color:#ff9f1c; } h2{ font-size:13px; margin-top:24px; }
   .slot{ border:1px dashed #444; padding:6px 0; min-height:60px; }
-  button{ margin:6px 4px 0 0; padding:6px 10px; }
+  button, select{ margin:6px 4px 0 0; padding:6px 10px; }
   pre{ font-size:11px; background:#12141a; padding:8px; white-space:pre-wrap; }
 </style>
 <script src="kilroy-ads.js"></script>
 </head>
 <body>
-<h1>広告の部品（kilroy-ads.js）の試し</h1>
-<p style="font-size:12px">このページでは数を数えません。</p>
+<h1>広告の部品（kilroy-ads.js v2）の試し</h1>
+<p style="font-size:12px">このページでは数を数えません。リンクは本物なので、押すと会社のページが開きます。</p>
 
 <h2>1. パネルの下の枠（押すたびに次の広告）</h2>
 <div class="slot" id="slot1"></div>
 <button onclick="showNext()">次の広告</button>
-<button onclick="KilroyAds.clear(document.getElementById('slot1'))">消す（ナビ中など）</button>
+<button onclick="KilroyAds.clear(document.getElementById('slot1'))">消す</button>
 
-<h2>2. 場面に合わせた広告（宿）</h2>
+<h2>2. 場面に合わせた広告</h2>
+<select id="topic">
+  <option value="tour">ツアー（tour）</option>
+  <option value="esim">eSIM（esim）</option>
+  <option value="car">レンタカー・送迎（car）</option>
+  <option value="hotel">宿（hotel・今は無し）</option>
+</select>
+<select id="country">
+  <option value="">国：なし</option>
+  <option value="TH">タイ（TH）</option>
+  <option value="JP">日本（JP）</option>
+  <option value="FR">フランス（FR）</option>
+  <option value="US">アメリカ（US・国のページ無し）</option>
+</select>
+<select id="lang">
+  <option value="ja">日本語</option>
+  <option value="en">英語</option>
+  <option value="th">タイ語</option>
+  <option value="ar">アラビア語</option>
+</select>
+<label style="font-size:12px"><input type="checkbox" id="native"> アプリの中のつもり</label>
+<br><button onclick="showLinks()">出す（押すたびに次の2つ）</button>
 <div id="links1"></div>
+<pre id="hrefs"></pre>
 
 <h2>3. 一覧表の状態</h2>
 <pre id="list"></pre>
@@ -32,15 +54,21 @@
 <script>
   KilroyAds.setCount(false);
   function showNext(){
-    var id = KilroyAds.show(document.getElementById('slot1'), { app:'test', place:'panel', lang:'ja', width:320 });
-    document.title = '出した広告：' + id;
+    KilroyAds.show(document.getElementById('slot1'), { app:'test', place:'panel', lang:'ja', width:320 });
   }
-  showNext();
-  var box = KilroyAds.links('hotel', { app:'test', place:'search', lang:'ja' });
-  document.getElementById('links1').textContent = box ? '' : '（出せる宿の広告はまだありません）';
-  if (box) document.getElementById('links1').appendChild(box);
+  function showLinks(){
+    KilroyAds.setNative(document.getElementById('native').checked);
+    var box = KilroyAds.links(document.getElementById('topic').value, {
+      app:'test', place:'test', lang:document.getElementById('lang').value, country:document.getElementById('country').value });
+    var el = document.getElementById('links1');
+    el.textContent = box ? '' : '（出せる広告はありません）';
+    if (box) el.appendChild(box);
+    document.getElementById('hrefs').textContent = box ? Array.prototype.map.call(box.querySelectorAll('a'), function(a){
+      return decodeURIComponent(a.href); }).join('\n\n') : '';
+  }
+  showNext(); showLinks();
   document.getElementById('list').textContent = KilroyAds._list().map(function(a){
-    return a.id + '  ' + a.kind + '  ' + (a.ready ? '出る' : (a.on ? 'on だが中身が空' : 'off'));
+    return a.id + '  ' + a.kind + '  ' + (a.ready ? '出る' : (a.on ? 'on だが中身が空' : 'off')) + (a.app ? '' : '  （アプリでは出さない）');
   }).join('\n');
 </script>
 </body>
