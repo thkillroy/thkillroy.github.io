@@ -8,12 +8,38 @@
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6084585515090221" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="./style.css">
 <link rel="icon" href="./michishirube/favicon-32.png" sizes="32x32">
+<link rel="alternate" hreflang="ja" href="https://thkilroy.com/plans.html">
+<link rel="alternate" hreflang="en" href="https://thkilroy.com/en/plans.html">
+<link rel="alternate" hreflang="zh-CN" href="https://thkilroy.com/zh-cn/plans.html">
+<link rel="alternate" hreflang="zh-TW" href="https://thkilroy.com/zh-tw/plans.html">
+<link rel="alternate" hreflang="ko" href="https://thkilroy.com/ko/plans.html">
+<link rel="alternate" hreflang="es" href="https://thkilroy.com/es/plans.html">
+<link rel="alternate" hreflang="fr" href="https://thkilroy.com/fr/plans.html">
+<link rel="alternate" hreflang="th" href="https://thkilroy.com/th/plans.html">
+<link rel="alternate" hreflang="vi" href="https://thkilroy.com/vi/plans.html">
+<link rel="alternate" hreflang="de" href="https://thkilroy.com/de/plans.html">
+<link rel="alternate" hreflang="ru" href="https://thkilroy.com/ru/plans.html">
+<link rel="alternate" hreflang="pt" href="https://thkilroy.com/pt/plans.html">
+<link rel="alternate" hreflang="ar" href="https://thkilroy.com/ar/plans.html">
+<link rel="alternate" hreflang="it" href="https://thkilroy.com/it/plans.html">
+<link rel="alternate" hreflang="id" href="https://thkilroy.com/id/plans.html">
+<link rel="alternate" hreflang="x-default" href="https://thkilroy.com/plans.html">
 </head>
 <body>
 <header><div class="wrap">
   <img src="./michishirube/icon-192.png" alt="">
   <span class="name">thkilroy</span>
   <nav><a href="./index.html">トップ</a><a href="./michishirube/">アプリを開く</a></nav>
+  <label class="lang"><span>🌐</span><select aria-label="言語" onchange="goLang(this.value)"><option value="" selected>日本語</option><option value="en">English</option><option value="zh-cn">简体中文</option><option value="zh-tw">繁體中文</option><option value="ko">한국어</option><option value="es">Español</option><option value="fr">Français</option><option value="th">ไทย</option><option value="vi">Tiếng Việt</option><option value="de">Deutsch</option><option value="ru">Русский</option><option value="pt">Português</option><option value="ar">العربية</option><option value="it">Italiano</option><option value="id">Bahasa Indonesia</option></select></label>
+<script>
+function goLang(f){
+  var done = ["index.html", "plans.html", "contact.html"];
+  var page = "plans.html";
+  if(done.indexOf(page) < 0) page = 'index.html';
+  try{ localStorage.setItem('site_lang', f); }catch(e){}
+  location.href = '/' + (f ? f + '/' : '') + (page === 'index.html' ? '' : page);
+}
+</script>
 </div></header>
 
 <div class="wrap">
@@ -42,22 +68,22 @@
     <tr><th>施設の検索</th><td>制限なし</td><td>制限なし</td></tr>
     <tr><th>料金</th><td>0円</td><td>準備中（月額300円・年額3,000円を予定）</td></tr>
   </table>
-  <p style="font-size:12px;color:#6a6a76;">回数は日本時間の0時にリセットされます。保存・写真・録画・場所の検索はログインが必要です。</p>
+  <p style="font-size:12px;color:#6a6a76;">回数は日本時間の0時にリセットされます。保存・写真・録画はログインが必要です。</p>
 
   <h2>追加券</h2>
   <p>Android アプリで広告動画を最後まで見ると、追加券が1枚もらえます（1日3回まで）。1枚でルート・固定ポイント・写真のどれかを1つ増やせます。使った券は、削除しても戻りません。</p>
   <h2>録画の透かし</h2>
   <ul>
-    <li>透かし入りの動画には、真ん中に運営者 KILROY のロゴと ID（半分すき通った表示）（Web・YouTube・Instagram のどれか。1本ごとに替わります）が入り、最後の1.5秒に「Made with MICHISHIRUBE」の画面が出ます</li>
-    <li>サービス券や広告の分が残っている時は、自動で使って透かし無しで作ります</li>
-    <li>Web 版には広告動画が無いため、無料の透かし無しは最初の1回だけです</li>
-  </ul>
+      <li>透かし入りの動画には、真ん中に運営者 KILROY のロゴと ID（半分すき通った表示）（Web・YouTube・Instagram のどれか。1本ごとに替わります）が入り、最後の1.5秒に「Made with MICHISHIRUBE」の画面が出ます</li>
+      <li>サービス券や広告の分が残っている時は、自動で使って透かし無しで作ります</li>
+      <li>Web 版には広告動画が無いため、無料の透かし無しは最初の1回だけです</li>
+    </ul>
   <h2>場所の検索</h2>
   <ul>
-    <li>検索ボタン（または Enter）を押した時に探します。住所・自分の固定ポイントと今のルートのポイント・施設のデータを探します</li>
-    <li>住所と施設のデータ（全世界のお店・ホテル・駅・空港・観光地・有名な所・病院・町や村など 約7,400万件）は、回数の制限がなく、ログインしなくても使えます</li>
-    <li>近くに名前がぴったり同じ物が無い時は、有名な所・空港・大きな町を世界中から探します（日本で「Paris」と探すとパリが出ます）</li>
-  </ul>
+      <li>検索ボタン（または Enter）を押した時に探します。住所・自分の固定ポイントと今のルートのポイント・施設のデータを探します</li>
+      <li>住所と施設のデータ（全世界のお店・ホテル・駅・空港・観光地・有名な所・病院・町や村など 約7,400万件）は、回数の制限がなく、ログインしなくても使えます</li>
+      <li>近くに名前がぴったり同じ物が無い時は、有名な所・空港・大きな町を世界中から探します（日本で「Paris」と探すとパリが出ます）</li>
+    </ul>
 
   <h2>数え方</h2>
   <table>
@@ -70,7 +96,7 @@
 
   <a class="btn" href="./michishirube/">MICHISHIRUBE を開く</a>
 
-  <div class="updated">掲載日：2026年10月4日　更新日：2026年12月14日</div>
+  <div class="updated">掲載日：2026年10月4日　更新日：2026年12月18日</div>
 </div>
 
 <footer><div class="wrap">
