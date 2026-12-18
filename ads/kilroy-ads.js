@@ -1,5 +1,5 @@
 /* =====================================================================
-   kilroy-ads.js — KILROY の広告の部品（v2・2026-12-18）
+   kilroy-ads.js — KILROY の広告の部品（v3・2026-12-19）
    置き場所：E:\AppDEV\site\ads\kilroy-ads.js → https://thkilroy.com/ads/kilroy-ads.js
 
    ・MICHISHIRUBE も、ほかのアプリ・Web も、このファイルを読み込むだけで広告が出る
@@ -61,6 +61,16 @@ const TOPIC = {
   storage:{ ja:'荷物預け', en:'Luggage storage', 'zh-CN':'行李寄存', 'zh-TW':'行李寄放', ko:'짐 보관', es:'Consigna de equipaje',
     fr:'Consigne à bagages', th:'ฝากกระเป๋า', vi:'Gửi hành lý', de:'Gepäckaufbewahrung', ru:'Хранение багажа',
     pt:'Guarda-volumes', ar:'تخزين الأمتعة', it:'Deposito bagagli', id:'Penitipan bagasi' },
+};
+
+// 場面ごとの絵と色（リンクの広告の見た目）。新しい場面は、ここと TOPIC（文字）に1行ずつ足す
+const LOOK = {
+  tour:    { icon:'🎫', color:'#ff9f1c' },
+  esim:    { icon:'📶', color:'#2ecc71' },
+  car:     { icon:'🚗', color:'#3b82f6' },
+  transfer:{ icon:'✈️', color:'#a78bfa' },
+  storage: { icon:'🧳', color:'#f472b6' },
+  hotel:   { icon:'🏨', color:'#14b8a6' },
 };
 
 // 国コード → 国のページの名前（eSIM の会社用。1語の国だけ。ほかの国はトップページ）
@@ -249,9 +259,15 @@ function addCss(){
 .kads-card span{ font-size:11px; color:#b8b8c6; }
 .kads-frame{ border:0; display:block; margin:0 auto; overflow:hidden; }
 .kads-links{ margin:6px 0; }
-.kads-links a{ display:block; padding:7px 10px; margin-top:4px; border:1px solid #262b36; border-radius:8px;
-  background:#12141a; color:#ff9f1c; text-decoration:none; font-size:12px; text-align:start; }
-.kads-links a span{ display:block; color:#b8b8c6; font-size:11px; }`;
+.kads-links a{ --kc:#ff9f1c; display:flex; align-items:center; gap:10px; padding:8px 10px; margin-top:5px;
+  border:1px solid #262b36; border-inline-start:4px solid var(--kc); border-radius:10px;
+  background:linear-gradient(90deg, color-mix(in srgb, var(--kc) 16%, #12141a), #12141a 70%);
+  color:#e8e8ee; text-decoration:none; text-align:start; }
+.kads-links .kads-ic{ flex:0 0 auto; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-size:18px; line-height:1; background:color-mix(in srgb, var(--kc) 24%, #0b0b0f); }
+.kads-links .kads-tx{ display:flex; flex-direction:column; min-width:0; }
+.kads-links .kads-tx b{ color:var(--kc); font-size:13px; font-weight:700; }
+.kads-links .kads-tx span{ color:#b8b8c6; font-size:11px; }`;
   document.head.appendChild(st);
 }
 
@@ -363,7 +379,7 @@ function render(el, o){
 
 // ===== 外から使う物 =====
 const KilroyAds = {
-  version: 2,
+  version: 3,
 
   // 広告の枠に、次の広告を出す。呼ぶたびに次の広告へ切り替わる
   // o = { app:'michishirube', place:'panel', lang:'ja', width:320（枠の幅。これより大きいタグの広告は出さない）, rotateSec:0 }
@@ -410,10 +426,14 @@ const KilroyAds = {
       const a = document.createElement('a');
       a.dir = 'auto';
       a.href = hrefOf(ad, o); a.target = '_blank'; a.rel = 'sponsored noopener';
-      // 1行目：会社の名前（無ければ title）／2行目：場面の文字（text があればそれ）
+      // 絵と色は場面ごと／1行目：会社の名前（無ければ title）／2行目：場面の文字（text があればそれ）
+      const kind = ad.label || topic;
+      const look = LOOK[kind] || LOOK[topic] || LOOK.tour;
+      a.style.setProperty('--kc', look.color);
       const ti = ad.brand || pickText(ad.title, o.lang);
-      const tx = ad.text ? pickText(ad.text, o.lang) : pickText(TOPIC[ad.label || topic] || TOPIC[topic], o.lang);
-      a.innerHTML = esc(ti) + (tx ? '<span>' + esc(tx) + '</span>' : '');
+      const tx = ad.text ? pickText(ad.text, o.lang) : pickText(TOPIC[kind] || TOPIC[topic], o.lang);
+      a.innerHTML = '<span class="kads-ic" aria-hidden="true">' + look.icon + '</span>' +
+        '<span class="kads-tx"><b>' + esc(ti) + '</b>' + (tx ? '<span>' + esc(tx) + '</span>' : '') + '</span>';
       a.addEventListener('click', ()=> bump(o.app, o.place, ad.id, 'click'));
       box.appendChild(a);
       bump(o.app, o.place, ad.id, 'show');
